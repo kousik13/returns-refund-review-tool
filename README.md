@@ -147,11 +147,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure Environment Variables (No API Key Committed)
 ```bash
 cp .env.example .env
-# Edit .env and set your real GROQ_API_KEY
+# Edit .env and set your own GROQ_API_KEY (free key at https://console.groq.com)
 ```
+> **Security Note for Reviewers:** `.env` is excluded in `.gitignore`, so no live `GROQ_API_KEY` is committed to GitHub. If `GROQ_API_KEY` is omitted, the app and evaluation suite run cleanly in an explicitly labeled **offline template / rule-engine safeguard mode** (`--skip-llm`).
 
 ### 3. Initialize Database, Seed Synthetic Data, & Build FAISS Index
 ```bash
@@ -165,6 +166,18 @@ python scripts/ingest_policies.py
 python main.py
 ```
 Open http://localhost:5003.
+
+### 5. Credentials & Demo Order IDs for Review
+- **Login:** No login gate is required; enter any reviewer identifier in the header (default: `Support Rep 01`).
+- **Demo Order IDs:**
+  - `ORD-1001` — **ELIGIBLE** (within Policy v3.0 14-day return window)
+  - `ORD-1002` — **NOT_ELIGIBLE** (outside return window)
+  - `ORD-1003` — **ELIGIBLE** (exact Day-10 boundary under Policy v2.0)
+  - `ORD-1005` — **MANUAL_REVIEW** (missing delivery date; never substitutes purchase date)
+  - `ORD-1006` — **NOT_ELIGIBLE** (non-returnable product)
+  - `ORD-1007` — **MANUAL_REVIEW** (missing required evidence / packaging)
+  - `ORD-1011` — **MANUAL_REVIEW** (no applicable policy for APAC region)
+  - `ORD-9999` — Controlled error handling for invalid Order ID
 
 ---
 
