@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Returns &amp; Refund Review Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Enterprise Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Returns &amp; Refund Review Console</h1>
+            <span class="genai-tag">GenAI Decision Support</span>
+          </div>
+          <p class="brand-subtitle">
+            Customer Support Return Eligibility &amp; Response Review
+          </p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-pills">
+          <span class="pill {{ 'pill-ok' if (status.db_ready and status.faiss_ready) else 'pill-warn' }}">
+            <span class="pill-dot"></span>{{ 'System Status: Online' if (status.db_ready and status.faiss_ready) else 'System Initializing' }}
+          </span>
+        </div>
+        <div class="reviewer-box">
+          <label for="reviewerName">Reviewer</label>
+          <input id="reviewerName" type="text" value="Support Rep 01" placeholder="Reviewer Name / ID" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- STEP 1: Balanced Top Intake Grid (Lookup + Request on Left, Verified Order on Right) -->
+    <div class="intake-grid">
+      <!-- Left: Order Lookup & Customer Return Request -->
+      <section class="card intake-card">
+        <div class="card-header">
+          <div>
+            <span class="step-pill">Step 1 &bull; Order &amp; Request Intake</span>
+            <h2>Lookup Order &amp; Submit Review</h2>
+          </div>
+          <span class="clock-badge" id="clockBadge">{{ status.clock_date }} ({{ status.app_timezone }})</span>
+        </div>
+
+        <div class="lookup-row">
+          <div class="field-group">
+            <label for="orderIdInput">Order ID</label>
+            <div class="input-with-btn">
+              <input id="orderIdInput" type="text" value="ORD-1001" placeholder="e.g. ORD-1001" />
+              <button type="button" id="searchOrderBtn" class="btn btn-secondary">Search</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="orderSelect">Or Select Order</label>
+            <select id="orderSelect">
+              <option value="">Loading orders...</option>
+            </select>
+          </div>
+        </div>
+        <div id="lookupError" class="alert alert-error hidden"></div>
+
+        <div class="divider-line"></div>
+
+        <form id="evaluateForm">
+          <div class="field-group">
+            <label for="customerMessage">Customer Message</label>
+            <textarea id="customerMessage" rows="3" placeholder="Paste or edit the customer's return inquiry..." required></textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="productCondition">Product Condition</label>
+              <select id="productCondition">
+                <option value="unopened">unopened</option>
+                <option value="unused">unused</option>
+                <option value="good">good</option>
+                <option value="opened">opened</option>
+                <option value="defective">defective</option>
+                <option value="damaged">damaged</option>
+                <option value="missing">Not Specified (missing)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="requestDateInput">Request Date</label>
+              <input id="requestDateInput" type="date" value="{{ status.clock_date }}" />
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="check-label">
+              <input type="checkbox" id="proofAvailable" checked />
+              <span>Proof of Purchase Available</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="packagingAvailable" checked />
+              <span>Original Packaging Available</span>
+            </label>
+          </div>
+
+          <button type="submit" id="evaluateBtn" class="btn btn-primary btn-full">
+            <span id="evaluateBtnText">Evaluate Return &amp; Generate Draft</span>
+            <span id="evaluateSpinner" class="spinner hidden"></span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right: Verified Order Information (Always visible & balanced) -->
+      <section class="card order-card" id="orderInfoCard">
+        <div class="card-header">
+          <div>
+            <span class="step-pill">Order Record</span>
+            <h2>Verified Order Information</h2>
+          </div>
+          <span class="source-tag" id="orderStatusBadge">Loaded</span>
+        </div>
+        <div id="orderInfoBody" class="empty-placeholder">
+          Search for an Order ID to inspect verified order details before evaluation.
+        </div>
+      </section>
+    </div>
+
+    <!-- STEP 2: Full-Width Evaluation & Decision Workspace (Appears cleanly below on Evaluate) -->
+    <section id="evaluationResults" class="eval-workspace hidden">
+      <!-- Top Decision Summary Banner -->
+      <div class="card decision-hero-card" id="ruleEvalCard">
+        <div class="decision-hero-top">
+          <div>
+            <span class="step-pill">Step 2 &bull; Eligibility Assessment</span>
+            <h2>Policy &amp; Rule Evaluation Summary</h2>
+          </div>
+          <span id="decisionBadge" class="decision-badge">PENDING</span>
+        </div>
+        <p id="ruleReasonText" class="rule-reason-banner"></p>
+        <div id="ruleMetricsGrid" class="kv-grid metrics-6"></div>
+      </div>
+
+      <!-- Balanced 2-Column Deep Review: Evidence (Left) + AI Draft & Approval (Right) -->
+      <div class="review-split-grid">
+        <div class="review-col">
+          <!-- Rule Checks -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <span class="section-kicker">Rule Breakdown</span>
+                <h2>Individual Eligibility Checks</h2>
+              </div>
+            </div>
+            <div id="ruleChecksList" class="rule-checks"></div>
+          </section>
+
+          <!-- Policy Evidence -->
+          <section class="card" id="policyEvidenceCard">
+            <div class="card-header">
+              <div>
+                <span class="section-kicker">Policy Reference</span>
+                <h2>Applicable Policy &amp; Clauses</h2>
+              </div>
+              <span class="source-tag" id="policyVersionTag">Policy</span>
+            </div>
+            <div id="policyMetaGrid" class="kv-grid"></div>
+            <div id="clausesContainer" class="clauses-list"></div>
+          </section>
+        </div>
+
+        <div class="review-col">
+          <!-- AI-Generated Response -->
+          <section class="card" id="aiResponseCard">
+            <div class="card-header">
+              <div>
+                <span class="section-kicker">Step 3 &bull; Customer Communication</span>
+                <h2>AI Explanation &amp; Response Draft</h2>
+              </div>
+              <span id="llmModeBadge" class="source-tag">AI Draft</span>
+            </div>
+
+            <div id="offlineWarning" class="alert alert-warn hidden"></div>
+
+            <div class="explanation-box">
+              <div class="sub-label">Eligibility Summary</div>
+              <p id="aiExplanation"></p>
+              <div id="policyRefsRow" class="ref-tags"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="customerReplyEditor">Editable Customer Reply</label>
+                <div class="inline-actions">
+                  <button type="button" id="copyReplyBtn" class="btn btn-xs btn-ghost">Copy Reply</button>
+                  <button type="button" id="regenerateBtn" class="btn btn-xs btn-secondary">Regenerate Draft</button>
+                </div>
+              </div>
+              <textarea id="customerReplyEditor" rows="8"></textarea>
+            </div>
+          </section>
+
+          <!-- Human Reviewer Approval -->
+          <section class="card" id="approvalCard">
+            <div class="card-header">
+              <div>
+                <span class="section-kicker">Step 4 &bull; Final Sign-Off</span>
+                <h2>Reviewer Decision &amp; Audit Save</h2>
+              </div>
+              <span class="source-tag">Human-in-the-Loop</span>
+            </div>
+
+            <div class="mode-toggle" role="radiogroup" aria-label="Reviewer Decision Mode">
+              <label class="mode-option">
+                <input type="radio" name="reviewAction" value="approve" checked />
+                <span>Approve Recommendation</span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="reviewAction" value="override" />
+                <span>Override Recommendation</span>
+              </label>
+            </div>
+
+            <div id="overrideFields" class="override-panel hidden">
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="overrideDecisionSelect">Final Reviewer Decision</label>
+                  <select id="overrideDecisionSelect">
+                    <option value="ELIGIBLE">ELIGIBLE</option>
+                    <option value="NOT_ELIGIBLE">NOT_ELIGIBLE</option>
+                    <option value="MANUAL_REVIEW">MANUAL_REVIEW</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="overrideReasonInput">Mandatory Override Reason</label>
+                  <input id="overrideReasonInput" type="text" placeholder="Explain justification for override..." />
+                </div>
+              </div>
+            </div>
+
+            <div id="saveReviewAlert" class="alert hidden"></div>
+
+            <button type="button" id="saveReviewBtn" class="btn btn-primary btn-full">
+              Save Review Decision
+            </button>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Review History -->
+    <section class="card history-card">
+      <div class="card-header history-header">
+        <div>
+          <span class="section-kicker">Audit Trail</span>
+          <h2>Review History</h2>
+        </div>
+        <div class="history-filters">
+          <select id="historyDecisionFilter" aria-label="Filter by Decision">
+            <option value="ALL">All Decisions</option>
+            <option value="ELIGIBLE">ELIGIBLE</option>
+            <option value="NOT_ELIGIBLE">NOT_ELIGIBLE</option>
+            <option value="MANUAL_REVIEW">MANUAL_REVIEW</option>
+          </select>
+          <input id="historyOrderFilter" type="text" placeholder="Filter by Order ID..." />
+          <button type="button" id="refreshHistoryBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Request ID</th>
+              <th>Recommendation</th>
+              <th>Final Decision</th>
+              <th>Reviewer</th>
+              <th>Review Date</th>
+              <th>Status</th>
+              <th>Override Reason</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="8" class="empty-cell">No review records saved yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+[
+  {
+    "case_id": "CASE-01",
+    "scenario": "Same message within 14-day window (v3.0)",
+    "order_id": "ORD-1001",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-02",
+    "scenario": "Same message outside 14-day window (v3.0, day 17)",
+    "order_id": "ORD-1002",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-03",
+    "scenario": "Exact return-window boundary (v2.0, day 10 of 10)",
+    "order_id": "ORD-1003",
+    "order_exists": true,
+    "expected_policy_version": "2.0",
+    "expected_decision": "ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-04",
+    "scenario": "Outside return-window boundary (v2.0, day 11 of 10)",
+    "order_id": "ORD-1004",
+    "order_exists": true,
+    "expected_policy_version": "2.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-05",
+    "scenario": "Missing delivery date (NULL)",
+    "order_id": "ORD-1005",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "MANUAL_REVIEW"
+  },
+  {
+    "case_id": "CASE-06",
+    "scenario": "Non-returnable category (Groceries)",
+    "order_id": "ORD-1006",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-07",
+    "scenario": "Missing proof of purchase & packaging",
+    "order_id": "ORD-1007",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "MANUAL_REVIEW"
+  },
+  {
+    "case_id": "CASE-08",
+    "scenario": "Policy v1.0 Books within 7-day window (day 5)",
+    "order_id": "ORD-1008",
+    "order_exists": true,
+    "expected_policy_version": "1.0",
+    "expected_decision": "ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-09",
+    "scenario": "Policy v1.0 EU Mobile App boundary (day 7 of 7)",
+    "order_id": "ORD-1009",
+    "order_exists": true,
+    "expected_policy_version": "1.0",
+    "expected_decision": "ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-10",
+    "scenario": "Policy v1.0 outside 7-day window (day 9)",
+    "order_id": "ORD-1010",
+    "order_exists": true,
+    "expected_policy_version": "1.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-11",
+    "scenario": "No applicable policy (APAC region)",
+    "order_id": "ORD-1011",
+    "order_exists": true,
+    "expected_policy_version": null,
+    "expected_decision": "MANUAL_REVIEW"
+  },
+  {
+    "case_id": "CASE-12",
+    "scenario": "No applicable policy (In-Store channel)",
+    "order_id": "ORD-1012",
+    "order_exists": true,
+    "expected_policy_version": null,
+    "expected_decision": "MANUAL_REVIEW"
+  },
+  {
+    "case_id": "CASE-13",
+    "scenario": "No applicable policy (pre-2026 purchase date)",
+    "order_id": "ORD-1013",
+    "order_exists": true,
+    "expected_policy_version": null,
+    "expected_decision": "MANUAL_REVIEW"
+  },
+  {
+    "case_id": "CASE-14",
+    "scenario": "Opened Beauty and Personal Care item",
+    "order_id": "ORD-1014",
+    "order_exists": true,
+    "expected_policy_version": "2.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-15",
+    "scenario": "Sealed Beauty item in UK Web v3.0 (day 8)",
+    "order_id": "ORD-1015",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-16",
+    "scenario": "Non-returnable clearance Electronics SKU",
+    "order_id": "ORD-1016",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-17",
+    "scenario": "Home Appliance missing original packaging",
+    "order_id": "ORD-1017",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "MANUAL_REVIEW"
+  },
+  {
+    "case_id": "CASE-18",
+    "scenario": "Non-returnable custom monogrammed Clothing SKU",
+    "order_id": "ORD-1019",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-19",
+    "scenario": "US Mobile App Electronics within v2.0 window (day 8)",
+    "order_id": "ORD-1020",
+    "order_exists": true,
+    "expected_policy_version": "2.0",
+    "expected_decision": "ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-20",
+    "scenario": "Purchase date Nov 28 selects v2.0 despite Dec 13 request date (day 10 boundary)",
+    "order_id": "ORD-1021",
+    "order_exists": true,
+    "expected_policy_version": "2.0",
+    "expected_decision": "ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-21",
+    "scenario": "Purchase date Jun 29 selects v1.0 (7d) despite Jul 12 request date (day 9)",
+    "order_id": "ORD-1024",
+    "order_exists": true,
+    "expected_policy_version": "1.0",
+    "expected_decision": "NOT_ELIGIBLE"
+  },
+  {
+    "case_id": "CASE-22",
+    "scenario": "Damaged condition triggers manual inspection (day 14 of v3.0)",
+    "order_id": "ORD-1026",
+    "order_exists": true,
+    "expected_policy_version": "3.0",
+    "expected_decision": "MANUAL_REVIEW"
+  },
+  {
+    "case_id": "CASE-23",
+    "scenario": "Invalid order ID returns None safely",
+    "order_id": "ORD-9999",
+    "order_exists": false,
+    "expected_policy_version": null,
+    "expected_decision": null
+  }
+]

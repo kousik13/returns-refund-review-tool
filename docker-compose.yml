@@ -1,0 +1,18 @@
+services:
+  returns-review-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: returns-refund-review-tool
+    ports:
+      - "5003:5003"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_PATH=/app/data/orders.db
+      - FAISS_INDEX_PATH=/app/data/faiss_index
+      - POLICIES_DIR=/app/data/policies
+      - PORT=5003
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
